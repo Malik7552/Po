@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الطقس العالمي</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(180deg, #000000, #1a1a1a);
+      color: white;
+      text-align: center;
+      padding: 50px;
+      min-height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 30px;
+      border-radius: 20px;
+      width: 320px;
+      margin: auto;
+      box-shadow: 0 0 25px rgba(255,255,255,0.15);
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 10px;
+      background: #00bcd4;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0097a7;
+    }
+    .weather {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+    img {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤️ تطبيق الطقس العالمي</h1>
+    <input type="text" id="city" placeholder="اكتب اسم المدينة...">
+    <button onclick="getWeather()">ابحث</button>
+    <div class="weather" id="weather"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value.trim();
+      const apiKey = "5c9554a2db59931a12104281de6e0ffb"; // 🔑 حط هنا مفتاحك
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=ar`;
+
+      if (!city) {
+        document.getElementById("weather").innerHTML = "⚠️ من فضلك اكتب اسم المدينة.";
+        return;
+      }
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          if (res.status === 404) {
+            document.getElementById("weather").innerHTML = "❌ المدينة غير موجودة!";
+            return;
+          } else if (res.status === 401) {
+            document.getElementById("weather").innerHTML = "❌ مفتاح API غير صالح!";
+            return;
+          } else {
+            document.getElementById("weather").innerHTML = `❌ خطأ (${res.status})`;
+            return;
+          }
+        }
+
+        const data = await res.json();
+        document.getElementById("weather").innerHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="">
+          <p>${data.weather[0].description}</p>
+          <h3>🌡️ ${data.main.temp} °C</h3>
+        `;
+      } catch (error) {
+        document.getElementById("weather").innerHTML = "❌ حصل خطأ في الاتصال!";
+      }
+    }
+  </script>
+</body>
+</html>
